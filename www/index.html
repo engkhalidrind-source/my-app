@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Smart Time Manager</title>
+<style>
+:root{--p:#0b2e59;--p2:#1565c0;--a:#29b6f6;--g:#2e7d32;--r:#e53935;--bg:#eef2f8;--c:#fff;--t:#14212e;--m:#6a7b8c;--b:#dde5ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0b121b;--c:#152130;--t:#e9f0f7;--m:#8fa1b4;--b:#243448;--p:#0a2547}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:78px}
+header{background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:calc(16px + env(safe-area-inset-top)) 18px 26px;border-radius:0 0 26px 26px}
+header h1{margin:0;font-size:20px}header small{opacity:.8}
+.tab{display:none;padding:14px;margin-top:-16px;animation:f .25s}.tab.on{display:block}@keyframes f{from{opacity:0;transform:translateY(8px)}}
+.card{background:var(--c);border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 4px 14px #0a1f4414;border:1px solid var(--b)}
+h3{margin:0 0 8px;font-size:15px}
+input,select,textarea{font:inherit;padding:11px;border-radius:12px;border:1px solid var(--b);background:var(--bg);color:var(--t);width:100%;margin:4px 0}
+label{font-size:12px;color:var(--m)}
+button{font:inherit;font-weight:600;padding:12px;border:0;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--p2),var(--a));width:100%;margin-top:6px}
+button.x{width:auto;padding:6px 11px;background:var(--r);margin:0}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.hero{background:linear-gradient(135deg,var(--p2),#00acc1);color:#fff;text-align:center;border:0}
+.hero .clk{font-size:44px;font-weight:700;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--c);border:1px solid var(--b);border-radius:16px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px;color:var(--p2)}.stats span{font-size:11px;color:var(--m)}
+.item{display:flex;align-items:center;gap:10px;border-left:5px solid var(--a)}.item.now{border-left-color:var(--g);background:#2e7d3214}.item.dn{opacity:.5}
+.item .i{flex:1}.item b{font-size:15px}.item small{color:var(--m)}.tag{background:var(--g);color:#fff;font-size:10px;padding:2px 7px;border-radius:9px;margin-left:6px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.chips span{padding:7px 10px;border-radius:20px;background:var(--bg);border:1px solid var(--b);font-size:12px}.chips span.on{background:var(--p2);color:#fff;border-color:var(--p2)}
+.sw{width:46px!important;height:26px;appearance:none;background:#99a;border-radius:20px;position:relative;margin:0;flex:none}
+.sw:checked{background:var(--g)}.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}.sw:checked:after{left:23px}
+.big{font-size:28px;font-weight:700}
+#chat{height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{padding:10px 13px;border-radius:16px;max-width:86%;white-space:pre-wrap;line-height:1.4;font-size:14px}
+.u{background:linear-gradient(135deg,var(--p2),var(--a));color:#fff;align-self:flex-end;border-bottom-right-radius:4px}.b{background:var(--bg);border:1px solid var(--b);align-self:flex-start;border-bottom-left-radius:4px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.tb button{width:auto;margin:0;padding:8px 13px}
+#ed{min-height:50vh;border:1px solid var(--b);border-radius:14px;padding:12px;background:var(--bg);outline:0;line-height:1.6}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--c);border-top:1px solid var(--b);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px #0002}
+nav a{flex:1;text-align:center;padding:8px 0;font-size:10px;color:var(--m)}nav a i{display:block;font-style:normal;font-size:20px}nav a.on{color:var(--p2);font-weight:700}
+.dev{text-align:center;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;border:0}
+.dev .av{width:76px;height:76px;border-radius:50%;background:#fff3;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700}
+.dev a{color:#fff;background:#fff2;padding:9px 18px;border-radius:20px;display:inline-block;margin-top:8px;text-decoration:none}
+#ov{display:none;position:fixed;inset:0;background:linear-gradient(135deg,#b71c1c,#e53935);color:#fff;z-index:9;text-align:center;flex-direction:column;align-items:center;justify-content:center;padding:30px}
+#ov h1{font-size:60px;margin:0;animation:pl 1s infinite}@keyframes pl{50%{transform:scale(1.2)}}#ov button{background:#fff;color:#b71c1c;font-size:20px;max-width:260px}
+</style></head><body>
+<header><h1>⏱ Smart Time Manager</h1><small>Time Management &amp; Goals Tracking</small></header>
+
+<section id="t0" class="tab on">
+ <div class="card hero"><div id="gr"></div><div class="clk" id="clk"></div><div id="dt"></div></div>
+ <div class="stats"><div><b id="s1">0</b><span>Tasks today</span></div><div><b id="s2">0</b><span>Done</span></div><div><b id="s3">0</b><span>Alarms on</span></div></div>
+ <div class="card" style="margin-top:12px"><h3>Up next</h3><div id="nx"></div></div>
+</section>
+
+<section id="t1" class="tab">
+ <div class="card"><h3>➕ New task</h3>
+  <input id="task" placeholder="Task (e.g. Study Maths)">
+  <div class="row"><div><label>Start time</label><input id="st" type="time"></div><div><label>End time</label><input id="en" type="time"></div></div>
+  <label>Repeat</label><div class="chips" id="tdays"></div>
+  <label><input type="checkbox" id="tend" checked style="width:auto"> Also remind me when it ends</label>
+  <button onclick="addT()">Add to timetable</button></div>
+ <div id="list"></div>
+</section>
+
+<section id="t2" class="tab">
+ <div class="card"><h3>⏰ New alarm</h3>
+  <input id="at" type="time" class="big"><input id="al" placeholder="Label (e.g. Wake up)">
+  <label>Repeat (none selected = once)</label><div class="chips" id="adays"></div>
+  <button onclick="addA()">Set alarm</button></div>
+ <div id="alist"></div>
+</section>
+
+<section id="t3" class="tab">
+ <div class="card"><h3>🤖 Personal Assistant</h3><div id="chat"></div>
+  <div class="row" style="margin-top:8px"><div style="flex:3"><input id="q" placeholder="Ask anything… English / اردو / हिन्दी / Hinglish" onkeydown="if(event.key=='Enter')send()"></div><div><button style="margin:4px 0" onclick="send()">Send</button></div></div>
+  <label><input type="checkbox" id="voice" style="width:auto"> 🔊 Speak replies</label> &nbsp; <small id="net"></small></div>
+</section>
+
+<section id="t4" class="tab">
+ <div class="card"><h3>🎯 My Goals</h3>
+  <div class="tb"><button onclick="f('bold')"><b>B</b></button><button onclick="f('italic')"><i>I</i></button><button onclick="f('underline')"><u>U</u></button>
+  <button onclick="f('hiliteColor','#ffeb3b')" style="color:#000;background:#ffeb3b">🖍 Highlight</button><button onclick="f('hiliteColor','#a5d6a7')" style="color:#000;background:#a5d6a7">Green</button>
+  <button onclick="f('hiliteColor','transparent')" style="background:#78909c">Clear</button><button onclick="f('insertUnorderedList')">• List</button><button onclick="f('undo')">↶</button></div>
+  <div id="ed" contenteditable="true" oninput="saveG()"></div></div>
+</section>
+
+<section id="t5" class="tab">
+ <div class="card dev"><div class="av">K</div><small>DEVELOPER</small><h2 style="margin:4px 0">Eng Khalid Rind</h2>
+  <div>Computer System Engineer</div><div>MUET Jamshoro</div>
+  <a href="tel:03473151360">📞 03473151360</a><p style="font-size:12px;opacity:.85">Made by Eng Khalid Rind</p></div>
+ <div class="card"><h3>About</h3><p style="margin:0;font-size:14px;line-height:1.5">A Smart Time Management &amp; Goals Tracking Application: timetable with start/end reminders, real alarms, a multilingual AI assistant (English, اردو, हिन्दी, Hinglish) and a goals notebook. Works offline; online mode unlocks the assistant's full answers.</p></div>
+</section>
+
+<div id="ov"><div style="font-size:20px">⏰ ALARM</div><h1 id="ot"></h1><p id="ob" style="font-size:20px"></p><button onclick="stopR()">Stop</button></div>
+
+<nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id),LS=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},
+ DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],esc=s=>s.replace(/[<&]/g,c=>c=='
